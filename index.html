@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Second Hand Mart - Buy & Sell Locally</title>
+  <style>
+    :root {
+      --primary: #0F766E;       /* Deep Emerald Teal */
+      --primary-dark: #115E59;
+      --primary-light: #CCFBF1;
+      --accent: #F59E0B;        /* Warm Amber Gold */
+      --accent-dark: #D97706;
+      --bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --danger: #EF4444;
+      --success: #10B981;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #E5E7EB;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile App Container */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 76px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.12);
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .top-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 12px 14px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.25);
+    }
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-logo span {
+      background: var(--accent);
+      color: #111827;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .location-picker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.15);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .location-picker select {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .location-picker select option {
+      color: #111827;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 10px;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .search-bar input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Categories Strip */
+    .categories-section {
+      background: var(--surface);
+      padding: 12px 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cat-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .cat-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+      cursor: pointer;
+    }
+
+    .cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 5px;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .cat-item.active .cat-icon {
+      background: var(--primary);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .cat-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    /* Pro Promo Banner */
+    .pro-banner {
+      margin: 10px 12px;
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      cursor: pointer;
+    }
+
+    .pro-banner-text h4 {
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pro-banner-text p {
+      font-size: 11.5px;
+      color: #CBD5E1;
+    }
+
+    .pro-banner-btn {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Product Grid */
+    .feed-container {
+      padding: 8px 12px 20px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .product-card:active {
+      transform: scale(0.98);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      height: 140px;
+      background: #E2E8F0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .featured-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--accent);
+      color: #111827;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    .card-body {
+      padding: 9px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      color: #374151;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      border-top: 1px solid #F3F4F6;
+      padding-top: 5px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 66px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+
+    .nav-sell-wrap {
+      position: relative;
+      top: -14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .sell-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border: 4px solid var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
+    }
+
+    .sell-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 10px;
+      right: 26%;
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+    }
+
+    /* Forms (Sell Ad) */
+    .page-header {
+      background: var(--surface);
+      padding: 14px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .quota-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .quota-pill.pro {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .form-card {
+      background: var(--surface);
+      margin: 12px;
+      padding: 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .photo-upload-box {
+      border: 2px dashed #9CA3AF;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      background: #F9FAFB;
+    }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    /* Product Detail Modal / View */
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      max-width: 480px;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .detail-overlay.open {
+      display: flex;
+    }
+
+    .detail-header {
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.95);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .back-btn {
+      background: #F3F4F6;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      background: #E2E8F0;
+    }
+
+    .detail-content {
+      padding: 16px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+
+    .detail-price {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .detail-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .detail-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .seller-card {
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 80px;
+    }
+
+    .seller-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pro-badge-inline {
+      background: var(--accent);
+      color: #111827;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+    }
+
+    .detail-footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-chat {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-offer {
+      flex: 1;
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Chats List & Chat Room */
+    .chat-list-item {
+      background: var(--surface);
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .chat-list-item img {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .chat-room {
+      position: fixed;
+      inset: 0;
+      background: #ECE5DD;
+      z-index: 120;
+      max-width: 480px;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+    }
+
+    .chat-room.open {
+      display: flex;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 78%;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .msg-sent {
+      align-self: flex-end;
+      background: #DCF8C6;
+      color: #111827;
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg-received {
+      align-self: flex-start;
+      background: white;
+      color: #111827;
+      border-bottom-left-radius: 2px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: #6B7280;
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    .quick-replies {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      background: #F3F4F6;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-chip {
+      background: white;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chat-input-bar {
+      background: white;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .chat-send-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Pro Upgrade Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .pro-modal {
+      background: white;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 18px;
+      overflow: hidden;
+      animation: popIn 0.22s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .pro-modal-top {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: white;
+      padding: 22px 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    .pro-modal-top h3 {
+      font-size: 20px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .pro-price-tag {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 8px 0 2px;
+    }
+
+    .pro-price-tag span {
+      font-size: 14px;
+      font-weight: 500;
+      color: #CBD5E1;
+    }
+
+    .pro-modal-body {
+      padding: 18px;
+    }
+
+    .plan-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .plan-box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .plan-box.highlight {
+      border-color: var(--accent);
+      background: #FFFBEB;
+    }
+
+    .plan-box h5 {
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .plan-box ul {
+      list-style: none;
+      line-height: 1.6;
+    }
+
+    /* Account & My Ads */
+    .account-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 22px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .account-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #111827;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: white;
+      margin: 12px;
+      border-radius: var(--radius);
+      padding: 14px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .my-ad-row {
+      background: white;
+      margin: 10px 12px;
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .my-ad-row img {
+      width: 66px;
+      height: 66px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .delete-btn {
+      background: #FEE2E2;
+      color: var(--danger);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP HEADER (Visible on Home) -->
+  <header class="top-header" id="mainHeader">
+    <div class="header-top-row">
+      <div class="brand-logo">
+        Second Hand <span>MART</span>
+      </div>
+      <div class="location-picker">
+        📍
+        <select id="locationFilter" onchange="renderFeed()">
+          <option value="All">All Assam / India</option>
+          <option value="Guwahati">Guwahati</option>
+          <option value="Bongaigaon">Bongaigaon</option>
+          <option value="Silchar">Silchar</option>
+          <option value="Dibrugarh">Dibrugarh</option>
+        </select>
+      </div>
+    </div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Search Mobiles, Bikes, Laptops, Furniture..." oninput="renderFeed()" />
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOME FEED -->
+  <main id="view-home" class="view active">
+    <div class="categories-section">
+      <div class="section-title">
+        <span>Browse Categories</span>
+        <span style="font-size:11px; color:var(--primary); cursor:pointer;" onclick="selectCategory('All')">See all</span>
+      </div>
+      <div class="cat-scroll" id="categoryList">
+        <div class="cat-item active" data-cat="All" onclick="selectCategory('All')">
+          <div class="cat-icon">🏪</div>
+          <div class="cat-name">All Items</div>
+        </div>
+        <div class="cat-item" data-cat="Mobiles" onclick="selectCategory('Mobiles')">
+          <div class="cat-icon">📱</div>
+          <div class="cat-name">Mobiles</div>
+        </div>
+        <div class="cat-item" data-cat="Bikes" onclick="selectCategory('Bikes')">
+          <div class="cat-icon">🏍️</div>
+          <div class="cat-name">Bikes</div>
+        </div>
+        <div class="cat-item" data-cat="Electronics" onclick="selectCategory('Electronics')">
+          <div class="cat-icon">💻</div>
+          <div class="cat-name">Electronics</div>
+        </div>
+        <div class="cat-item" data-cat="Furniture" onclick="selectCategory('Furniture')">
+          <div class="cat-icon">🛋️</div>
+          <div class="cat-name">Furniture</div>
+        </div>
+        <div class="cat-item" data-cat="Fashion" onclick="selectCategory('Fashion')">
+          <div class="cat-icon">👟</div>
+          <div class="cat-name">Fashion</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRO BANNER -->
+    <div class="pro-banner" id="homeProBanner" onclick="openProModal()">
+      <div class="pro-banner-text">
+        <h4>👑 Second Hand Mart PRO</h4>
+        <p id="bannerSubText">Free limit: 3 Ads / 60 days. Go Unlimited!</p>
+      </div>
+      <button class="pro-banner-btn" id="bannerBtn">₹49 / mo</button>
+    </div>
+
+    <div class="feed-container">
+      <div class="section-title">
+        <span>Fresh Recommendations</span>
+        <span id="adsCountLabel" style="font-size:11px; color:var(--text-muted);"></span>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: CHATS -->
+  <section id="view-chats" class="view">
+    <div class="page-header">
+      <span>Messages & Offers</span>
+      <span style="font-size:12px; color:var(--primary);">Active Chats</span>
+    </div>
+    <div id="chatThreadsList"></div>
+  </section>
+
+  <!-- VIEW 3: SELL AD -->
+  <section id="view-sell" class="view">
+    <div class="page-header">
+      <span>Post Your Ad</span>
+      <span class="quota-pill" id="sellQuotaBadge">0 / 3 Free Ads Used</span>
+    </div>
+
+    <div class="form-card">
+      <div class="form-group">
+        <label>Select Category *</label>
+        <select id="adCategory" class="form-control">
+          <option value="Mobiles">📱 Mobiles & Tablets</option>
+          <option value="Bikes">🏍️ Bikes & Scooters</option>
+          <option value="Electronics">💻 Electronics & Laptops</option>
+          <option value="Furniture">🛋️ Home & Furniture</option>
+          <option value="Fashion">👟 Fashion & Watches</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ad Title *</label>
+        <input type="text" id="adTitle" class="form-control" placeholder="e.g. iPhone X 64GB Good Condition" />
+      </div>
+
+      <div class="form-group">
+        <label>Price (₹) *</label>
+        <input type="number" id="adPrice" class="form-control" placeholder="e.g. 9500" />
+      </div>
+
+      <div class="form-group">
+        <label>City / Location *</label>
+        <select id="adLocation" class="form-control">
+          <option value="Guwahati">Guwahati, Assam</option>
+          <option value="Bongaigaon">Bongaigaon, Assam</option>
+          <option value="Silchar">Silchar, Assam</option>
+          <option value="Dibrugarh">Dibrugarh, Assam</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="adDesc" rows="3" class="form-control" placeholder="Condition, age, bill/box available, reason for selling..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Product Photo</label>
+        <div class="photo-upload-box" onclick="document.getElementById('adPhotoInput').click()">
+          <div style="font-size:26px;">📷</div>
+          <div style="font-size:13px; font-weight:600; color:var(--primary); margin-top:4px;">Tap to Choose Photo from Gallery</div>
+          <div style="font-size:11px; color:var(--text-muted);">Supports JPG, PNG (Optional - auto placeholder if skipped)</div>
+          <img id="photoPreview" class="photo-preview" />
+        </div>
+        <input type="file" id="adPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+      </div>
+
+      <button class="btn-primary" onclick="submitNewAd()">Post Ad Now</button>
+    </div>
+  </section>
+
+  <!-- VIEW 4: MY ADS & FAVORITES -->
+  <section id="view-myads" class="view">
+    <div class="page-header">
+      <span>My Ads & Saved</span>
+      <span style="font-size:12px; color:var(--primary);" onclick="switchTab('sell')">+ Post New</span>
+    </div>
+    <div id="myAdsContainer"></div>
+  </section>
+
+  <!-- VIEW 5: ACCOUNT & PRO PLAN -->
+  <section id="view-account" class="view">
+    <div class="account-header">
+      <div class="account-avatar">U</div>
+      <div>
+        <h3 style="font-size:18px; display:flex; align-items:center; gap:6px;">
+          Second Hand Seller
+          <span id="accProBadge" style="display:none; background:var(--accent); color:#111827; font-size:11px; padding:2px 7px; border-radius:5px; font-weight:900;">PRO</span>
+        </h3>
+        <p style="font-size:12px; opacity:0.9; margin-top:2px;">Member since 2026 • Verified Mobile</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div>
+        <div class="stat-num" id="statPosted">0</div>
+        <div class="stat-lbl">Ads Posted</div>
+      </div>
+      <div>
+        <div class="stat-num" id="statRemaining">3</div>
+        <div class="stat-lbl">Ads Left (60d)</div>
+      </div>
+      <div>
+        <div class="stat-num" id="statSaved">0</div>
+        <div class="stat-lbl">Saved Items</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h4 style="font-size:15px; margin-bottom:6px;">Membership Plan</h4>
+      <p id="planStatusDesc" style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+        You are currently on the <b>Free Starter Plan</b> (Maximum 3 ads every 60 days).
+      </p>
+      <button class="btn-primary" id="accountUpgradeBtn" style="background:var(--accent); color:#111827; font-weight:800;" onclick="openProModal()">
+        👑 Upgrade to PRO — ₹49/Month
+      </button>
+    </div>
+
+    <div class="form-card" style="margin-top:10px;">
+      <h4 style="font-size:14px; margin-bottom:8px;">Demo Controls (Testing)</h4>
+      <button onclick="resetDemoData()" style="background:#F3F4F6; border:1px solid #D1D5DB; padding:9px 12px; border-radius:8px; font-size:12px; font-weight:600; width:100%; cursor:pointer;">
+        🔄 Reset Demo Data (Restore Free Plan & Sample Ads)
+      </button>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <div class="nav-icon">🏠</div>
+      <div>Home</div>
+    </div>
+    <div class="nav-item" data-tab="chats" onclick="switchTab('chats')">
+      <div class="nav-icon">💬</div>
+      <div>Chats</div>
+      <span class="badge-dot" id="chatDot"></span>
+    </div>
+    <div class="nav-sell-wrap" onclick="switchTab('sell')">
+      <div class="sell-circle">+</div>
+      <div class="sell-label">SELL</div>
+    </div>
+    <div class="nav-item" data-tab="myads" onclick="switchTab('myads')">
+      <div class="nav-icon">📦</div>
+      <div>My Ads</div>
+    </div>
+    <div class="nav-item" data-tab="account" onclick="switchTab('account')">
+      <div class="nav-icon">👤</div>
+      <div>Account</div>
+    </div>
+  </nav>
+</div>
+
+<!-- PRODUCT DETAIL FULLSCREEN OVERLAY -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-header">
+    <button class="back-btn" onclick="closeDetail()">←</button>
+    <span style="font-weight:700; font-size:15px;">Listing Details</span>
+    <button class="back-btn" id="detailFavBtn" onclick="toggleDetailFav()">🤍</button>
+  </div>
+  <img id="detailImg" class="detail-img" src="" alt="Product" />
+  <div class="detail-content">
+    <div class="detail-price" id="detailPrice">₹0</div>
+    <div class="detail-title" id="detailTitle">Title</div>
+    <div class="detail-meta-row">
+      <span id="detailLocation">📍 Location</span>
+      <span id="detailDate">Today</span>
+    </div>
+  </div>
+  <div class="detail-content">
+    <h4 style="font-size:14px; margin-bottom:6px;">Description</h4>
+    <p id="detailDesc" style="font-size:13.5px; color:#374151; line-height:1.5;"></p>
+  </div>
+  <div class="seller-card">
+    <div class="seller-info">
+      <div class="avatar" id="detailSellerAvatar">S</div>
+      <div>
+        <div style="font-weight:700; font-size:14px;" id="detailSellerName">Seller Name</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">Verified Local Seller</div>
+      </div>
+    </div>
+    <span style="font-size:12px; color:var(--primary); font-weight:700;">Active</span>
+  </div>
+  <div class="detail-footer">
+    <button class="btn-offer" onclick="sendQuickOffer()">💰 Make Offer</button>
+    <button class="btn-chat" onclick="openChatWithCurrent()">💬 Chat with Seller</button>
+  </div>
+</div>
+
+<!-- IN-APP CHAT ROOM OVERLAY -->
+<div class="chat-room" id="chatRoom">
+  <div class="detail-header" style="background:var(--primary); color:white;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="back-btn" style="background:rgba(255,255,255,0.2); color:white;" onclick="closeChatRoom()">←</button>
+      <div>
+        <div id="chatRoomSeller" style="font-weight:700; font-size:15px;">Seller</div>
+        <div id="chatRoomProduct" style="font-size:11px; opacity:0.85;">Product Title</div>
+      </div>
+    </div>
+    <span id="chatRoomPrice" style="font-weight:800; font-size:14px; background:var(--accent); color:#111827; padding:3px 8px; border-radius:6px;">₹0</span>
+  </div>
+
+  <div class="chat-messages" id="chatMessagesBox"></div>
+
+  <div class="quick-replies">
+    <div class="quick-chip" onclick="sendChatMsg('Is it still available?')">Is it still available?</div>
+    <div class="quick-chip" onclick="sendChatMsg('What is your last price?')">What is your last price?</div>
+    <div class="quick-chip" onclick="sendChatMsg('Where can we meet to check it?')">Where can we meet?</div>
+  </div>
+
+  <div class="chat-input-bar">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') handleSendInput()" />
+    <button class="chat-send-btn" onclick="handleSendInput()">➤</button>
+  </div>
+</div>
+
+<!-- PRO PLAN UPGRADE MODAL -->
+<div class="modal-backdrop" id="proModal">
+  <div class="pro-modal">
+    <div class="pro-modal-top">
+      <div style="font-size:28px;">👑</div>
+      <h3>Upgrade to PRO Seller</h3>
+      <p style="font-size:12px; color:#CBD5E1;">Sell faster with unlimited listings & top visibility</p>
+      <div class="pro-price-tag">₹49 <span>/ month</span></div>
+    </div>
+    <div class="pro-modal-body">
+      <div class="plan-compare">
+        <div class="plan-box">
+          <h5>Free Plan</h5>
+          <ul>
+            <li>❌ Max 3 Ads / 60 days</li>
+            <li>⚪ Standard Listing</li>
+            <li>⚪ Basic Support</li>
+          </ul>
+        </div>
+        <div class="plan-box highlight">
+          <h5>👑 PRO Plan</h5>
+          <ul>
+            <li>✅ <b>Unlimited Ads</b></li>
+            <li>⭐ <b>PRO Badge</b> on Ads</li>
+            <li>🚀 Top Search Boost</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="background:var(--accent); color:#111827; font-weight:800; margin-bottom:8px;" onclick="activateProPlan()">
+        Activate PRO Plan Now (₹49/mo)
+      </button>
+      <button onclick="closeProModal()" style="width:100%; background:none; border:none; color:var(--text-muted); font-size:13px; padding:6px; cursor:pointer;">
+        Maybe Later
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Initial Sample Products
+  const defaultProducts = [
+    {
+      id: 101,
+      title: "iPhone X 64GB Space Grey (Original Bill)",
+      price: 9500,
+      category: "Mobiles",
+      location: "Bongaigaon",
+      desc: "64GB variant in neat working condition. Original purchase bill available. Face ID and True Tone working smoothly.",
+      seller: "Rahul Das",
+      isProSeller: true,
+      isMine: false,
+      date: "Today",
+      img: "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: 102,
+      title: "Yamaha MT-15 V2 (2024 Model, Low KM)",
+      price: 128000,
+      category: "Bikes",
+      location: "Guwahati",
+      desc: "First owner, only 8,500 km driven. All service records available at Guwahati Yamaha showroom. Insurance valid.",
+      seller: "Bikash Kalita",
+      isProSeller: true,
+      isMine: false,
+      date: "Yesterday",
+      img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: 103,
+      title: "Dell Core i5 8GB RAM Laptop for Study",
+      price: 14500,
+      category: "Electronics",
+      location: "Guwahati",
+      desc: "Fast SSD storage, 8GB RAM, good battery backup (3+ hours). Ideal for students, coding, and office work.",
+      seller: "Ankit Sharma",
+      isProSeller: false,
+      isMine: false,
+      date: "2 days ago",
+      img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: 104,
+      title: "Wooden Study Table & Ergonomic Chair",
+      price: 3200,
+      category: "Furniture",
+      location: "Bongaigaon",
+      desc: "Solid engineered wood study desk with drawer + comfortable mesh chair. Selling due to shifting.",
+      seller: "Priya Nath",
+      isProSeller: false,
+      isMine: false,
+      date: "3 days ago",
+      img: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: 105,
+      title: "OnePlus 9R 5G (8GB/128GB) Snapdragon 870",
+      price: 11800,
+      category: "Mobiles",
+      location: "Silchar",
+      desc: "Smooth 120Hz AMOLED display, 65W Warp charger included. Zero scratches on screen.",
+      seller: "Imran Hussain",
+      isProSeller: true,
+      isMine: false,
+      date: "4 days ago",
+      img: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: 106,
+      title: "Nike Air Running Shoes Size UK 8",
+      price: 1800,
+      category: "Fashion",
+      location: "Dibrugarh",
+      desc: "Lightly worn original running shoes, super comfortable sole. Cleaned and ready to wear.",
+      seller: "Rohan Gogoi",
+      isProSeller: false,
+      isMine: false,
+      date: "5 days ago",
+      img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80"
+    }
+  ];
+
+  // App State stored in LocalStorage
+  let state = JSON.parse(localStorage.getItem("shm_state_v1")) || {
+    products: defaultProducts,
+    favorites: [101],
+    isPro: false,
+    userAdTimestamps: [], // Tracks timestamps of ads posted in last 60 days
+    chats: {
+      101: [
+        { sender: "them", text: "Hello! Interested in iPhone X? Price is slightly negotiable.", time: "10:30 AM" }
+      ]
+    }
+  };
+
+  let selectedCategory = "All";
+  let currentDetailProduct = null;
+  let activeChatProductId = null;
+  let uploadedImageBase64 = "";
+
+  function saveState() {
+    localStorage.setItem("shm_state_v1", JSON.stringify(state));
+    updatePlanUI();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  // Filter ads posted within last 60 days (2 months)
+  function getRecentAdsCount() {
+    const sixtyDaysMs = 60 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    state.userAdTimestamps = state.userAdTimestamps.filter(ts => (now - ts) <= sixtyDaysMs);
+    return state.userAdTimestamps.length;
+  }
+
+  function updatePlanUI() {
+    const used = getRecentAdsCount();
+    const maxFree = 3;
+    const quotaBadge = document.getElementById("sellQuotaBadge");
+    const bannerSub = document.getElementById("bannerSubText");
+    const bannerBtn = document.getElementById("bannerBtn");
+    const accProBadge = document.getElementById("accProBadge");
+    const statPosted = document.getElementById("statPosted");
+    const statRemaining = document.getElementById("statRemaining");
+    const statSaved = document.getElementById("statSaved");
+    const planDesc = document.getElementById("planStatusDesc");
+    const accBtn = document.getElementById("accountUpgradeBtn");
+
+    statPosted.textContent = state.products.filter(p => p.isMine).length;
+    statSaved.textContent = state.favorites.length;
+
+    if (state.isPro) {
+      quotaBadge.textContent = "👑 PRO: Unlimited Ads";
+      quotaBadge.classList.add("pro");
+      bannerSub.textContent = "PRO Active: Post Unlimited Ads + Featured Badge!";
+      bannerBtn.textContent = "PRO ACTIVE";
+      accProBadge.style.display = "inline-block";
+      statRemaining.textContent = "∞";
+      planDesc.innerHTML = "You are on the <b>PRO Membership (₹49/month)</b>. Enjoy unlimited ad postings and priority visibility!";
+      accBtn.textContent = "✅ PRO Membership Active (₹49/mo)";
+      accBtn.style.background = "#10B981";
+      accBtn.style.color = "white";
+    } else {
+      const left = Math.max(0, maxFree - used);
+      quotaBadge.textContent = `${used} / ${maxFree} Free Ads Used (60d)`;
+      quotaBadge.classList.remove("pro");
+      bannerSub.textContent = `Free Plan: ${left} of 3 ads left in 60 days. Go Unlimited!`;
+      bannerBtn.textContent = "₹49 / mo";
+      accProBadge.style.display = "none";
+      statRemaining.textContent = left;
+      planDesc.innerHTML = `You are on the <b>Free Plan</b> (${used}/3 ads used in the last 60 days). Upgrade for unlimited listings.`;
+      accBtn.textContent = "👑 Upgrade to PRO — ₹49/Month";
+      accBtn.style.background = "var(--accent)";
+      accBtn.style.color = "#111827";
+    }
+  }
+
+  // Navigation Tabs
+  function switchTab(tab) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(`view-${tab}`).classList.add("active");
+
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    const activeNav = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+    if (activeNav) activeNav.classList.add("active");
+
+    document.getElementById("mainHeader").style.display = (tab === "home") ? "block" : "none";
+
+    if (tab === "home") renderFeed();
+    if (tab === "chats") renderChatThreads();
+    if (tab === "myads") renderMyAds();
+    if (tab === "account") updatePlanUI();
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    document.querySelectorAll(".cat-item").forEach(el => {
+      el.classList.toggle("active", el.dataset.cat === cat);
+    });
+    renderFeed();
+  }
+
+  function renderFeed() {
+    const grid = document.getElementById("productGrid");
+    const search = document.getElementById("searchInput").value.toLowerCase().trim();
+    const loc = document.getElementById("locationFilter").value;
+
+    const filtered = state.products.filter(p => {
+      const matchCat = selectedCategory === "All" || p.category === selectedCategory;
+      const matchLoc = loc === "All" || p.location === loc;
+      const matchSearch = p.title.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
+      return matchCat && matchLoc && matchSearch;
+    });
+
+    // Sort Pro Seller items slightly higher like OLX Featured
+    filtered.sort((a, b) => (b.isProSeller ? 1 : 0) - (a.isProSeller ? 1 : 0));
+
+    document.getElementById("adsCountLabel").textContent = `${filtered.length} items`;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px 10px; color:var(--text-muted);">
+        <div style="font-size:34px; margin-bottom:8px;">🔍</div>
+        No items found matching your filter.
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => {
+      const isFav = state.favorites.includes(item.id);
+      return `
+        <div class="product-card" onclick="openDetail(${item.id})">
+          <div class="card-img-wrap">
+            <img src="${item.img}" alt="${item.title}" />
+            ${item.isProSeller ? `<span class="featured-tag">👑 PRO</span>` : ""}
+            <button class="fav-btn" onclick="event.stopPropagation(); toggleFav(${item.id})">
+              ${isFav ? "❤️" : "🤍"}
+            </button>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-price">₹${Number(item.price).toLocaleString("en-IN")}</div>
+              <div class="card-title">${item.title}</div>
+            </div>
+            <div class="card-meta">
+              <span>📍 ${item.location}</span>
+              <span>${item.date}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function toggleFav(id) {
+    if (state.favorites.includes(id)) {
+      state.favorites = state.favorites.filter(f => f !== id);
+      showToast("Removed from Saved");
+    } else {
+      state.favorites.push(id);
+      showToast("Saved to Favorites ❤️");
+    }
+    saveState();
+    renderFeed();
+    if (currentDetailProduct && currentDetailProduct.id === id) {
+      document.getElementById("detailFavBtn").textContent = state.favorites.includes(id) ? "❤️" : "🤍";
+    }
+  }
+
+  // Product Detail
+  function openDetail(id) {
+    const item = state.products.find(p => p.id === id);
+    if (!item) return;
+    currentDetailProduct = item;
+
+    document.getElementById("detailImg").src = item.img;
+    document.getElementById("detailPrice").textContent = "₹" + Number(item.price).toLocaleString("en-IN");
+    document.getElementById("detailTitle").textContent = item.title;
+    document.getElementById("detailLocation").textContent = "📍 " + item.location;
+    document.getElementById("detailDate").textContent = item.date;
+    document.getElementById("detailDesc").textContent = item.desc;
+    document.getElementById("detailSellerName").innerHTML = item.seller + (item.isProSeller ? `<span class="pro-badge-inline">PRO</span>` : "");
+    document.getElementById("detailSellerAvatar").textContent = item.seller.charAt(0).toUpperCase();
+    document.getElementById("detailFavBtn").textContent = state.favorites.includes(item.id) ? "❤️" : "🤍";
+
+    document.getElementById("detailOverlay").classList.add("open");
+  }
+
+  function closeDetail() {
+    document.getElementById("detailOverlay").classList.remove("open");
+  }
+
+  function toggleDetailFav() {
+    if (currentDetailProduct) toggleFav(currentDetailProduct.id);
+  }
+
+  // Photo Upload Handler
+  function handlePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedImageBase64 = e.target.result;
+      const preview = document.getElementById("photoPreview");
+      preview.src = uploadedImageBase64;
+      preview.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Submit New Ad with 3 Ads / 60 Days Limit Check
+  function submitNewAd() {
+    const used = getRecentAdsCount();
+    if (!state.isPro && used >= 3) {
+      openProModal();
+      showToast("Free limit reached (3 Ads / 60 days). Upgrade to PRO!");
+      return;
+    }
+
+    const category = document.getElementById("adCategory").value;
+    const title = document.getElementById("adTitle").value.trim();
+    const price = document.getElementById("adPrice").value.trim();
+    const location = document.getElementById("adLocation").value;
+    const desc = document.getElementById("adDesc").value.trim();
+
+    if (!title || !price || !desc) {
+      showToast("⚠️ Please fill Title, Price, and Description");
+      return;
+    }
+
+    const fallbackImages = {
+      Mobiles: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
+      Bikes: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=600&q=80",
+      Electronics: "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=600&q=80",
+      Furniture: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
+      Fashion: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80"
+    };
+
+    const newProduct = {
+      id: Date.now(),
+      title,
+      price: Number(price),
+      category,
+      location,
+      desc,
+      seller: "You (Second Hand Seller)",
+      isProSeller: state.isPro,
+      isMine: true,
+      date: "Just now",
+      img: uploadedImageBase64 || fallbackImages[category]
+    };
+
+    state.products.unshift(newProduct);
+    if (!state.isPro) {
+      state.userAdTimestamps.push(Date.now());
+    }
+    saveState();
+
+    // Reset form
+    document.getElementById("adTitle").value = "";
+    document.getElementById("adPrice").value = "";
+    document.getElementById("adDesc").value = "";
+    uploadedImageBase64 = "";
+    document.getElementById("photoPreview").style.display = "none";
+
+    showToast("🎉 Ad Published Successfully!");
+    switchTab("home");
+  }
+
+  // Pro Plan Modal Actions
+  function openProModal() {
+    document.getElementById("proModal").classList.add("open");
+  }
+
+  function closeProModal() {
+    document.getElementById("proModal").classList.remove("open");
+  }
+
+  function activateProPlan() {
+    state.isPro = true;
+    // Upgrade user's existing ads to PRO badge as well
+    state.products.forEach(p => {
+      if (p.isMine) p.isProSeller = true;
+    });
+    saveState();
+    closeProModal();
+    renderFeed();
+    showToast("👑 PRO Plan Activated! Unlimited Ads Unlocked!");
+  }
+
+  // Chat System
+  function openChatWithCurrent() {
+    if (!currentDetailProduct) return;
+    openChatRoom(currentDetailProduct.id);
+  }
+
+  function sendQuickOffer() {
+    if (!currentDetailProduct) return;
+    const offerPrice = Math.round(currentDetailProduct.price * 0.9);
+    openChatRoom(currentDetailProduct.id);
+    sendChatMsg(`Hi! I would like to offer ₹${offerPrice.toLocaleString("en-IN")} for this item.`);
+  }
+
+  function openChatRoom(productId) {
+    const product = state.products.find(p => p.id === productId);
+    if (!product) return;
+    activeChatProductId = productId;
+
+    if (!state.chats[productId]) {
+      state.chats[productId] = [
+        { sender: "them", text: `Hi! Thanks for checking "${product.title}". How can I help you?`, time: "Now" }
+      ];
+      saveState();
+    }
+
+    document.getElementById("chatRoomSeller").textContent = product.seller;
+    document.getElementById("chatRoomProduct").textContent = product.title;
+    document.getElementById("chatRoomPrice").textContent = "₹" + Number(product.price).toLocaleString("en-IN");
+
+    renderChatMessages();
+    document.getElementById("chatRoom").classList.add("open");
+  }
+
+  function closeChatRoom() {
+    document.getElementById("chatRoom").classList.remove("open");
+    renderChatThreads();
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById("chatMessagesBox");
+    const msgs = state.chats[activeChatProductId] || [];
+    box.innerHTML = msgs.map(m => `
+      <div class="msg-bubble ${m.sender === 'me' ? 'msg-sent' : 'msg-received'}">
+        <div>${m.text}</div>
+        <div class="msg-time">${m.time}</div>
+      </div>
+    `).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function handleSendInput() {
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    sendChatMsg(text);
+  }
+
+  function sendChatMsg(text) {
+    if (!activeChatProductId) return;
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    state.chats[activeChatProductId].push({ sender: "me", text, time: nowTime });
+    saveState();
+    renderChatMessages();
+
+    // Simulated realistic seller auto-reply
+    setTimeout(() => {
+      const replies = [
+        "Yes, it is available! When would you like to inspect it?",
+        "Sure, we can discuss a slight discount when we meet.",
+        "Condition is 100% genuine, you can check everything properly."
+      ];
+      const reply = replies[Math.floor(Math.random() * replies.length)];
+      state.chats[activeChatProductId].push({ sender: "them", text: reply, time: nowTime });
+      saveState();
+      if (document.getElementById("chatRoom").classList.contains("open")) {
+        renderChatMessages();
+      }
+    }, 900);
+  }
+
+  function renderChatThreads() {
+    const list = document.getElementById("chatThreadsList");
+    const chatIds = Object.keys(state.chats);
+
+    if (chatIds.length === 0) {
+      list.innerHTML = `<div style="text-align:center; padding:50px 20px; color:var(--text-muted);">
+        No messages yet. Tap "Chat with Seller" on any product!
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = chatIds.map(id => {
+      const prod = state.products.find(p => p.id == id);
+      if (!prod) return "";
+      const msgs = state.chats[id];
+      const lastMsg = msgs[msgs.length - 1];
+      return `
+        <div class="chat-list-item" onclick="openChatRoom(${prod.id})">
+          <img src="${prod.img}" alt="${prod.title}" />
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong style="font-size:14px;">${prod.seller}</strong>
+              <span style="font-size:11px; color:var(--text-muted);">${lastMsg.time}</span>
+            </div>
+            <div style="font-size:12px; color:var(--primary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${prod.title}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${lastMsg.sender === 'me' ? 'You: ' : ''}${lastMsg.text}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // My Ads & Saved View
+  function renderMyAds() {
+    const container = document.getElementById("myAdsContainer");
+    const myAds = state.products.filter(p => p.isMine);
+    const savedAds = state.products.filter(p => state.favorites.includes(p.id));
+
+    let html = `<div style="padding:12px 14px 4px; font-weight:800; font-size:14px;">My Posted Ads (${myAds.length})</div>`;
+    if (myAds.length === 0) {
+      html += `<div style="margin:8px 12px; background:white; padding:18px; border-radius:10px; text-align:center; font-size:13px; color:var(--text-muted);">
+        You haven't posted any ads yet. Tap <b>+ SELL</b> below!
+      </div>`;
+    } else {
+      html += myAds.map(p => `
+        <div class="my-ad-row">
+          <img src="${p.img}" onclick="openDetail(${p.id})" />
+          <div style="flex:1; min-width:0;" onclick="openDetail(${p.id})">
+            <div style="font-weight:800; font-size:15px;">₹${Number(p.price).toLocaleString("en-IN")}</div>
+            <div style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.title}</div>
+            <div style="font-size:11px; color:var(--success); font-weight:700;">● Active ${p.isProSeller ? '• 👑 PRO Boosted' : ''}</div>
+          </div>
+          <button class="delete-btn" onclick="deleteMyAd(${p.id})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    html += `<div style="padding:16px 14px 4px; font-weight:800; font-size:14px;">Saved Favorites (${savedAds.length})</div>`;
+    if (savedAds.length === 0) {
+      html += `<div style="margin:8px 12px; background:white; padding:18px; border-radius:10px; text-align:center; font-size:13px; color:var(--text-muted);">
+        No saved items yet. Tap ❤️ on any listing to save it.
+      </div>`;
+    } else {
+      html += savedAds.map(p => `
+        <div class="my-ad-row" onclick="openDetail(${p.id})">
+          <img src="${p.img}" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800; font-size:15px;">₹${Number(p.price).toLocaleString("en-IN")}</div>
+            <div style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.title}</div>
+            <div style="font-size:11px; color:var(--text-muted);">📍 ${p.location}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    container.innerHTML = html;
+  }
+
+  function deleteMyAd(id) {
+    state.products = state.products.filter(p => p.id !== id);
+    saveState();
+    renderMyAds();
+    renderFeed();
+    showToast("Ad Deleted");
+  }
+
+  function resetDemoData() {
+    localStorage.removeItem("shm_state_v1");
+    location.reload();
+  }
+
+  // Initialize App
+  updatePlanUI();
+  renderFeed();
+</script>
+</body>
+</html>
